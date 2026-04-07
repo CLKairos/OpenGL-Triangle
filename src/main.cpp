@@ -17,6 +17,8 @@
 
 #include <iostream>
 
+#include "assimp/code/AssetLib/3MF/3MFXmlTags.h"
+
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
 
@@ -82,9 +84,6 @@ int main()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1); // 3+ for using compute shaders
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-#ifdef __APPLE__
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-#endif
 
     GLFWwindow* window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "Triangle", NULL, NULL);
     if (window == NULL) {
@@ -112,12 +111,12 @@ int main()
     // --------------------------------------------------------
     // FOR TRIANGLE RENDER
     // THIS TRIANGLE IS JUST FOR DEMONSTRATION
-    // YOU THE MODEL CLASS INSTEAD, UNLESS YOU REALLY WANT TO RENDER ONLY A TRIANGLE
+    // USE THE MODEL CLASS INSTEAD, UNLESS YOU REALLY WANT TO RENDER ONLY A TRIANGLE
     // --------------------------------------------------------
-    float vertices[] = {
+    /*float vertices[] = {
         -0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
         0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
-        0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 1.0f
+        0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 1.0f,
     };
 
     unsigned int VBO;
@@ -127,7 +126,7 @@ int main()
 
     // Shader triangleShader("shaders/triangle.vert.glsl", "shaders/triangle.frag.glsl");
     Shader triangleShader(fileio_getpath("shaders/triangle.vert.glsl").c_str(), fileio_getpath("shaders/triangle.geom.glsl").c_str(), fileio_getpath("shaders/triangle.frag.glsl").c_str());
-
+    */
     unsigned int VAO;
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
@@ -187,42 +186,42 @@ int main()
     // END OF PARTICLE SHI
     // -------------------------------------------
 
-    // Shader modelShader("shaders/shader.vert.glsl", "shaders/shader.frag.glsl");
-    // Model model("<ABSOLUTE PATH TO MODEL>");
-    //
-    // modelShader.use();
-    // modelShader.setVec3("light.position", 0.0f, 0.0f, 0.0f);
-    // modelShader.setVec3("light.ambient", 1.0f, 1.0f, 1.0f);
-    // modelShader.setVec3("light.diffuse", 0.0f, 0.0f, 0.0f);
-    // modelShader.setVec3("light.specular", 0.0f, 0.0f, 0.0f);
-    // modelShader.setFloat("material.shininess", 64);
+    Shader modelShader(fileio_getpath("/home/k/Documents/Github/OpenGL-Triangle/shaders/shader.vert.glsl").c_str(), fileio_getpath("/home/k/Documents/Github/OpenGL-Triangle/shaders/shader.frag.glsl").c_str());
+    Model modelObj("/home/k/Documents/GitHub/OpenGL-Triangle/external/boat.obj");
+
+    modelShader.use();
+    modelShader.setVec3("light.position", 0.0f, 0.0f, 0.0f);
+    modelShader.setVec3("light.ambient", 1.0f, 1.0f, 1.0f);
+    modelShader.setVec3("light.diffuse", 0.0f, 0.0f, 0.0f);
+    modelShader.setVec3("light.specular", 0.0f, 0.0f, 0.0f);
+    modelShader.setFloat("material.shininess", 64);
 
     while (!glfwWindowShouldClose(window)) {
         float currentFrame = static_cast<float>(glfwGetTime());
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        processInput(window, triangleShader);
+        processInput(window, modelShader);
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        // modelShader.use();
-        //
-        // glm::mat4 model = glm::mat4(1.0f);
-        // modelShader.setMat4("model", model);
-        //
-        // glm::mat4 view = camera.GetViewMatrix();
-        // modelShader.setMat4("view", view);
-        //
-        // glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.01f, 100.0f);
-        // modelShader.setMat4("projection", projection);
-        //
-        // model.Draw(modelShader);
-        triangleShader.autoreload();
-        triangleShader.use();
-        triangleShader.setFloat("uTime", glfwGetTime()); // used in triangle.geom.glsl
-        glBindVertexArray(VAO);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        modelShader.use();
+
+        glm::mat4 model = glm::mat4(1.0f);
+        modelShader.setMat4("model", model);
+
+        glm::mat4 view = camera.GetViewMatrix();
+        modelShader.setMat4("view", view);
+
+        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.01f, 100.0f);
+        modelShader.setMat4("projection", projection);
+
+        modelObj.Draw(modelShader);
+        //triangleShader.autoreload();
+        //triangleShader.use();
+        //triangleShader.setFloat("uTime", glfwGetTime()); // used in triangle.geom.glsl
+        //glBindVertexArray(VAO);
+        //glDrawArrays(GL_TRIANGLES, 0, 3);
 
         // --- Update particles (compute) ---
         // particleComputeShader.use();

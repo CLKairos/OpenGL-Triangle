@@ -11,7 +11,7 @@
 
 unsigned int TextureFromFile(const char* str, string directory);
 
-Model::Model(char* path)
+Model::Model(string path)
 {
     loadModel(path);
 }
